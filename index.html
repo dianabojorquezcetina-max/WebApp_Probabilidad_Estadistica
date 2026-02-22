@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Estadística Interactiva</title>
+    <!-- Google Fonts: Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            /* Indigo / Blue-ish */
+            --secondary: #7c3aed;
+            /* Purple */
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --accent: #8b5cf6;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+        }
+
+        body {
+            background-color: var(--bg-body);
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-main);
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            text-transform: uppercase;
+        }
+
+        /* Modern Gradient Header */
+        .navbar-premium {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1.5rem 0;
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.2);
+            margin-bottom: 2rem;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            font-size: 1.5rem;
+        }
+
+        /* Glassmorphism Cards */
+        .card {
+            border: none;
+            border-radius: 20px;
+            background: var(--card-bg);
+            box-shadow: 0 4px 25px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(79, 70, 229, 0.08);
+        }
+
+        .card-header {
+            background: transparent;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 1.25rem 1.5rem;
+            font-weight: 600;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+        }
+
+        .card-header::before {
+            content: '';
+            width: 4px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 4px;
+            margin-right: 12px;
+        }
+
+        /* Premium Buttons */
+        .btn-premium {
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 0.75rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-premium:hover {
+            background: var(--secondary);
+            color: white;
+            box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+        }
+
+        .btn-outline-premium {
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            border-radius: 12px;
+            padding: 0.7rem 1.5rem;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-outline-premium:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Results Badges */
+        .stats-badge-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            background: #f1f5f9;
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            display: block;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        /* Table Styling */
+        .table {
+            margin-bottom: 0;
+        }
+
+        .table thead th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .table tbody td {
+            font-size: 0.9rem;
+            padding: 1rem 0.75rem;
+            color: var(--text-main);
+        }
+
+        /* Inputs */
+        .form-control {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 320px;
+            width: 100%;
+        }
+
+        pre#treeDiagramOutput {
+            background: #2d3436;
+            color: #dfe6e9;
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Fira Code', 'Courier New', monospace;
+            line-height: 1.6;
+        }
+
+        footer {
+            background: #f1f5f9;
+            border-top: 1px solid #e2e8f0;
+            padding: 2rem 0;
+            margin-top: auto;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-premium navbar-dark">
+        <div class="container d-flex justify-content-between">
+            <span class="navbar-brand">Herramienta Educativa Estadística</span>
+            <span class="text-white small opacity-75 d-none d-md-block">Recurso Educativo Digital</span>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        <!-- Entrada de Datos -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">Panel de Control de Datos</div>
+                    <div class="card-body">
+                        <div class="row items-center">
+                            <div class="col-md-9">
+                                <label class="form-label small fw-bold text-muted">INPUT DE DATOS (N ≥ 20)</label>
+                                <textarea id="dataInput" class="form-control mb-3" rows="2"
+                                    placeholder="Ej: 10, 15, 22, 45, 12..."></textarea>
+                            </div>
+                            <div class="col-md-3 d-flex flex-column gap-2 justify-content-center">
+                                <button onclick="calculateStatistics()" class="btn btn-premium">Analizar Datos</button>
+                                <button onclick="generateRandomData()" class="btn btn-outline-premium">Simular 20
+                                    Datos</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Resultados Descriptivos -->
+            <div class="col-lg-5">
+                <div class="card">
+                    <div class="card-header">Métricas Descriptivas</div>
+                    <div class="card-body" id="descriptiveStats">
+                        <div class="text-center py-4">
+                            <div class="text-muted mb-2">Esperando datos de entrada...</div>
+                            <div class="spinner-grow text-primary spinner-grow-sm" role="status"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">Distribución de Frecuencias</div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Clase</th>
+                                        <th>FI</th>
+                                        <th>FR</th>
+                                        <th>FI</th>
+                                        <th>FR</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="frequencyTableBody">
+                                    <tr>
+                                        <td colspan="5" class="text-center text-muted py-4">Sin datos procesados</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="col-lg-7">
+                <div class="card">
+                    <div class="card-header">Histograma & Polígono</div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="histogramChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">Ojiva de Frecuencias</div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="ogiveChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pareto -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">Análisis de Pareto (Regla 80/20)</div>
+                    <div class="card-body">
+                        <div class="chart-container" style="height: 400px;">
+                            <canvas id="paretoChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Probabilidad -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">Lógica de Conjuntos</div>
+                    <div class="card-body">
+                        <div class="row g-3 mb-4">
+                            <div class="col-6">
+                                <label class="form-label small text-muted">CONJUNTO A</label>
+                                <input type="text" id="setA" class="form-control" placeholder="1, 2, 3">
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted">CONJUNTO B</label>
+                                <input type="text" id="setB" class="form-control" placeholder="3, 4, 5">
+                            </div>
+                        </div>
+                        <button onclick="calculateSets()" class="btn btn-premium w-100 mb-4">Ejecutar
+                            Operaciones</button>
+                        <div id="setResults" class="stat-item bg-light text-start">
+                            <span class="text-muted small">Los resultados aparecerán aquí.</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100">
+                    <div class="card-header">Motor de Probabilidad</div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <p class="small fw-bold text-muted mb-2">PROBABILIDAD SIMPLE [P(A)]</p>
+                            <div class="input-group">
+                                <input type="number" id="favEvents" class="form-control" placeholder="Éxitos (f)">
+                                <span class="input-group-text">/</span>
+                                <input type="number" id="totalEvents" class="form-control" placeholder="Espacio (N)">
+                                <button onclick="calculateSimpleProb()"
+                                    class="btn btn-outline-premium">Calcular</button>
+                            </div>
+                            <div id="simpleProbResult" class="mt-2 fw-bold text-primary"></div>
+                        </div>
+
+                        <div>
+                            <p class="small fw-bold text-muted mb-2">REGLA MULTIPLICATIVA [P(A ∩ B)]</p>
+                            <div class="row g-2">
+                                <div class="col-md-5">
+                                    <input type="number" step="0.01" id="probA" class="form-control" placeholder="P(A)">
+                                </div>
+                                <div class="col-md-5">
+                                    <input type="number" step="0.01" id="probB" class="form-control"
+                                        placeholder="P(B|A)">
+                                </div>
+                                <div class="col-md-2">
+                                    <button onclick="calculateMultProb()"
+                                        class="btn btn-outline-premium w-100 px-0">Go</button>
+                                </div>
+                            </div>
+                            <div id="multProbResult" class="mt-2 fw-bold text-secondary"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Combinatoria/Arboles -->
+        <div class="row mt-4">
+            <div class="col-md-5">
+                <div class="card h-100">
+                    <div class="card-header">Combinatoria</div>
+                    <div class="card-body text-center">
+                        <div class="d-flex gap-3 mb-4 justify-content-center">
+                            <div style="width: 80px;">
+                                <label class="small text-muted mb-1">Total (n)</label>
+                                <input type="number" id="nVal" class="form-control text-center">
+                            </div>
+                            <div style="width: 80px;">
+                                <label class="small text-muted mb-1">Muestra (r)</label>
+                                <input type="number" id="rVal" class="form-control text-center">
+                            </div>
+                        </div>
+                        <div class="d-flex gap-2 mb-3">
+                            <button onclick="calculatePerm()"
+                                class="btn btn-outline-premium flex-grow-1">Permutación</button>
+                            <button onclick="calculateComb()" class="btn btn-premium flex-grow-1">Combinación</button>
+                        </div>
+                        <div id="combPermResults" class="p-3 bg-light rounded-4">
+                            <span class="text-muted small">Resultados de n!</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-7">
+                <div class="card h-100">
+                    <div class="card-header">Diagrama de Árbol Virtual</div>
+                    <div class="card-body">
+                        <div class="row g-2 mb-3">
+                            <div class="col-4">
+                                <input type="text" id="treeRoot" class="form-control form-control-sm"
+                                    placeholder="Evento raíz">
+                            </div>
+                            <div class="col-4">
+                                <input type="text" id="treeOptions1" class="form-control form-control-sm"
+                                    placeholder="Nivel 1 (A, B)">
+                            </div>
+                            <div class="col-4">
+                                <input type="text" id="treeOptions2" class="form-control form-control-sm"
+                                    placeholder="Nivel 2 (Si, No)">
+                            </div>
+                        </div>
+                        <button onclick="generateTree()" class="btn btn-premium w-100 mb-3">Generar Estructura</button>
+                        <pre id="treeDiagramOutput" class="opacity-0"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer mt-auto">
+        <div class="container text-center">
+            <div class="row">
+                <div class="col-12">
+                    <p class="mb-1 fw-semibold text-primary">Calculadora Estadística Interactiva</p>
+                    <p class="mb-0">© 2026 Herramienta Educativa Digital • Diseñada para el Aprendizaje de Estadística
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        let charts = {};
+
+        function generateRandomData() {
+            let randomData = Array.from({ length: 20 }, () => Math.floor(Math.random() * 100));
+            document.getElementById('dataInput').value = randomData.join(', ');
+            calculateStatistics();
+        }
+
+        function calculateStatistics() {
+            const input = document.getElementById('dataInput').value;
+            const data = input.split(',')
+                .map(x => parseFloat(x.trim()))
+                .filter(x => !isNaN(x))
+                .sort((a, b) => a - b);
+
+            if (data.length < 2) {
+                alert('Ingrese al menos 2 datos numéricos.');
+                return;
+            }
+
+            const n = data.length;
+            const mean = data.reduce((a, b) => a + b, 0) / n;
+            const mid = Math.floor(n / 2);
+            const median = n % 2 !== 0 ? data[mid] : (data[mid - 1] + data[mid]) / 2;
+
+            const counts = {};
+            data.forEach(x => counts[x] = (counts[x] || 0) + 1);
+            let maxCount = 0;
+            let modes = [];
+            for (const [v, c] of Object.entries(counts)) {
+                if (c > maxCount) { maxCount = c; modes = [v]; }
+                else if (c === maxCount) modes.push(v);
+            }
+            const modeText = maxCount > 1 ? modes.join(', ') : 'S/M';
+
+            const min = data[0];
+            const max = data[n - 1];
+            const range = max - min;
+
+            document.getElementById('descriptiveStats').innerHTML = `
+            <div class="stats-badge-container">
+                <div class="stat-item">
+                    <span class="stat-value">${mean.toFixed(2)}</span>
+                    <span class="stat-label">Media</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">${median}</span>
+                    <span class="stat-label">Mediana</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">${modeText}</span>
+                    <span class="stat-label">Moda</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">${min}</span>
+                    <span class="stat-label">Mín</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">${max}</span>
+                    <span class="stat-label">Máx</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-value">${range}</span>
+                    <span class="stat-label">Rango</span>
+                </div>
+            </div>
+            <p class="text-center mt-3 mb-0 small text-muted">N = ${n} observaciones procesadas</p>
+        `;
+
+            // Frecuencias logic
+            const k = Math.ceil(1 + 3.322 * Math.log10(n));
+            const interval = range / k || 1;
+            let freqItems = [];
+            let accFreq = 0;
+            let labels = [];
+
+            for (let i = 0; i < k; i++) {
+                const start = min + (i * interval);
+                const end = start + interval;
+                const count = data.filter(x => (i === k - 1) ? (x >= start && x <= end) : (x >= start && x < end)).length;
+                accFreq += count;
+                freqItems.push({ l: `${start.toFixed(1)}-${end.toFixed(1)}`, fi: count, fr: count / n, Fi: accFreq, Fr: accFreq / n });
+                labels.push(`${start.toFixed(1)}-${end.toFixed(1)}`);
+            }
+
+            document.getElementById('frequencyTableBody').innerHTML = freqItems.map(r => `
+            <tr>
+                <td class="fw-bold">${r.l}</td>
+                <td>${r.fi}</td>
+                <td class="text-muted">${r.fr.toFixed(3)}</td>
+                <td>${r.Fi}</td>
+                <td class="text-muted">${r.Fr.toFixed(3)}</td>
+            </tr>
+        `).join('');
+
+            updateCharts(labels, freqItems, data);
+        }
+
+        function updateCharts(labels, freq, raw) {
+            ['hist', 'ogive', 'pareto'].forEach(c => charts[c] && charts[c].destroy());
+
+            const baseColor = '#4f46e5';
+            const accentColor = '#7c3aed';
+
+            // 1. Histogram
+            charts.hist = new Chart(document.getElementById('histogramChart'), {
+                data: {
+                    labels: labels,
+                    datasets: [
+                        { type: 'line', label: 'Polígono', data: freq.map(d => d.fi), borderColor: accentColor, tension: 0.4, fill: false },
+                        { type: 'bar', label: 'FI', data: freq.map(d => d.fi), backgroundColor: 'rgba(79, 70, 229, 0.6)', borderRadius: 8 }
+                    ]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+
+            // 2. Ogive
+            charts.ogive = new Chart(document.getElementById('ogiveChart'), {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{ label: 'Fi Acumulada', data: freq.map(d => d.Fi), borderColor: baseColor, backgroundColor: 'rgba(79, 70, 229, 0.1)', fill: true, tension: 0.2 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // 3. Pareto
+            let cMap = {}; raw.forEach(x => cMap[x] = (cMap[x] || 0) + 1);
+            let sorted = Object.entries(cMap).sort((a, b) => b[1] - a[1]).slice(0, 8);
+            let acc = 0;
+            charts.pareto = new Chart(document.getElementById('paretoChart'), {
+                data: {
+                    labels: sorted.map(x => x[0]),
+                    datasets: [
+                        { type: 'line', label: '% Acumulado', data: sorted.map(x => { acc += x[1]; return (acc / raw.length) * 100 }), borderColor: '#f59e0b', yAxisID: 'y1' },
+                        { type: 'bar', label: 'Frecuencia', data: sorted.map(x => x[1]), backgroundColor: baseColor, borderRadius: 5, yAxisID: 'y' }
+                    ]
+                },
+                options: { scales: { y: { position: 'left' }, y1: { position: 'right', max: 100, min: 0 } }, maintainAspectRatio: false }
+            });
+        }
+
+        function calculateSets() {
+            const getS = i => new Set(document.getElementById(i).value.split(',').map(x => x.trim()).filter(x => x));
+            const A = getS('setA'); const B = getS('setB');
+            const U = new Set([...A, ...B]);
+            const I = new Set([...A].filter(x => B.has(x)));
+            const D = new Set([...A].filter(x => !B.has(x)));
+            document.getElementById('setResults').innerHTML = `
+            <div class="mb-1"><strong>A ∪ B:</strong> {${[...U].join(', ')}}</div>
+            <div class="mb-1"><strong>A ∩ B:</strong> {${[...I].join(', ')}}</div>
+            <div><strong>A - B:</strong> {${[...D].join(', ')}}</div>
+        `;
+        }
+
+        function calculateSimpleProb() {
+            const f = parseFloat(document.getElementById('favEvents').value);
+            const N = parseFloat(document.getElementById('totalEvents').value);
+            if (N) document.getElementById('simpleProbResult').innerText = `P(A) = ${(f / N).toFixed(4)} (${(f / N * 100).toFixed(2)}%)`;
+        }
+
+        function calculateMultProb() {
+            const a = parseFloat(document.getElementById('probA').value);
+            const b = parseFloat(document.getElementById('probB').value);
+            document.getElementById('multProbResult').innerText = `P(A ∩ B) = ${(a * b).toFixed(4)}`;
+        }
+
+        const F = n => (n <= 1) ? 1 : n * F(n - 1);
+
+        function calculatePerm() {
+            const n = parseInt(document.getElementById('nVal').value);
+            const r = parseInt(document.getElementById('rVal').value);
+            if (n >= r) document.getElementById('combPermResults').innerHTML = `Permutación: <strong class="text-primary">${(F(n) / F(n - r)).toLocaleString()}</strong>`;
+        }
+
+        function calculateComb() {
+            const n = parseInt(document.getElementById('nVal').value);
+            const r = parseInt(document.getElementById('rVal').value);
+            if (n >= r) document.getElementById('combPermResults').innerHTML = `Combinación: <strong class="text-primary">${(F(n) / (F(r) * F(n - r))).toLocaleString()}</strong>`;
+        }
+
+        function generateTree() {
+            const r = document.getElementById('treeRoot').value || 'Root';
+            const lvl1 = document.getElementById('treeOptions1').value.split(',').map(x => x.trim()).filter(x => x);
+            const lvl2 = document.getElementById('treeOptions2').value.split(',').map(x => x.trim()).filter(x => x);
+            if (!lvl1.length || !lvl2.length) return;
+            let out = `${r}\n`;
+            lvl1.forEach((o1, i) => {
+                const c = (i === lvl1.length - 1) ? '└── ' : '├── ';
+                const sc = (i === lvl1.length - 1) ? '    ' : '│   ';
+                out += `${c}${o1}\n`;
+                lvl2.forEach((o2, j) => {
+                    const ssc = (j === lvl2.length - 1) ? '└── ' : '├── ';
+                    out += `${sc}${ssc}${o2}\n`;
+                });
+            });
+            const pre = document.getElementById('treeDiagramOutput');
+            pre.innerText = out; pre.classList.remove('opacity-0');
+        }
+    </script>
+</body>
+
+</html>
